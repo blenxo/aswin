@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aswin S | Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* CSS Variables */
+    :root {
+      --bg-color: #0a0a0a;
+      --text-color: #f5f2ee;
+      --accent-color: #ff3c00;
+      --font-heading: 'Bebas Neue', display;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    /* Reset & Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: none;
+      /* Hide cursor for dragon */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Keep touch devices scrollable but hide dragon if we can (handled in JS) */
+    @media (hover: none) and (pointer: coarse) {
+      body {
+        cursor: auto;
+      }
+    }
+
+    /* Noise Texture Overlay */
+    .noise-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Dragon Cursor Canvas */
+    #dragon-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* Section Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Layout */
+    section {
+      padding: 100px 5%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 9000;
+      background: linear-gradient(to bottom, rgba(10, 10, 10, 0.9), transparent);
+    }
+
+    .logo {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      text-decoration: none;
+      color: var(--text-color);
+      cursor: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text-color);
+      transition: color 0.3s;
+      cursor: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-color);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: none;
+      background: none;
+      border: none;
+    }
+
+    .hamburger span {
+      width: 30px;
+      height: 2px;
+      background: var(--text-color);
+      transition: 0.3s;
+    }
+
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 8999;
+      transform: translateY(-100%);
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .mobile-menu.open {
+      transform: translateY(0);
+    }
+
+    .mobile-menu a {
+      font-family: var(--font-heading);
+      font-size: 4rem;
+      text-decoration: none;
+      color: var(--text-color);
+      margin: 10px 0;
+      cursor: none;
+      transition: color 0.3s;
+    }
+
+    .mobile-menu a:hover {
+      color: var(--accent-color);
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      padding-top: 80px;
+    }
+
+    .hero-ghost {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-heading);
+      font-size: clamp(10rem, 30vw, 25rem);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(245, 242, 238, 0.03);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-family: var(--font-mono);
+      color: var(--accent-color);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 1s forwards 0.5s;
+    }
+
+    .hero-name {
+      font-family: var(--font-heading);
+      font-size: clamp(5rem, 15vw, 13rem);
+      line-height: 0.9;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 1s forwards 0.8s;
+    }
+
+    .hero-name span {
+      color: var(--accent-color);
+    }
+
+    .hero-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      opacity: 0;
+      animation: fadeUp 1s forwards 1.1s;
+    }
+
+    .hero-desc {
+      max-width: 400px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .scroll-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: rgba(245, 242, 238, 0.5);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: var(--text-color);
+      animation: pulseHeight 2s infinite ease-in-out;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseHeight {
+      0% {
+        transform: scaleY(0);
+        transform-origin: top;
+        opacity: 0;
+      }
+
+      50% {
+        transform: scaleY(1);
+        transform-origin: top;
+        opacity: 1;
+      }
+
+      50.1% {
+        transform: scaleY(1);
+        transform-origin: bottom;
+        opacity: 1;
+      }
+
+      100% {
+        transform: scaleY(0);
+        transform-origin: bottom;
+        opacity: 0;
+      }
+    }
+
+    /* Common Section Styles */
+    .section-label {
+      font-family: var(--font-mono);
+      color: var(--accent-color);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .section-heading {
+      font-family: var(--font-heading);
+      font-size: clamp(4rem, 10vw, 8rem);
+      line-height: 0.9;
+      margin-bottom: 60px;
+      word-break: break-word;
+    }
+
+    /* About Section */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .about-text h3 {
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      margin-bottom: 30px;
+    }
+
+    .about-text p {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      color: rgba(245, 242, 238, 0.8);
+    }
+
+    .location {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      background-color: var(--accent-color);
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    .avatar-box {
+      position: relative;
+      aspect-ratio: 1;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .avatar-box::before,
+    .avatar-box::after {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--accent-color);
+    }
+
+    .avatar-box::before {
+      top: -10px;
+      left: -10px;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    .avatar-box::after {
+      bottom: -10px;
+      right: -10px;
+      border-left: none;
+      border-top: none;
+    }
+
+    .avatar-initials {
+      font-family: var(--font-heading);
+      font-size: 10rem;
+      color: rgba(245, 242, 238, 0.1);
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      /* makes it circular */
+    }
+
+    /* Education Section */
+    .edu-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 2fr auto;
+      gap: 30px;
+      align-items: center;
+      padding: 30px 0;
+      border-bottom: 1px solid rgba(245, 242, 238, 0.1);
+      transition: color 0.3s;
+    }
+
+    .edu-row:first-of-type {
+      border-top: 1px solid rgba(245, 242, 238, 0.1);
+    }
+
+    .edu-year {
+      font-family: var(--font-mono);
+      color: rgba(245, 242, 238, 0.5);
+    }
+
+    .edu-title {
+      font-size: 1.5rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .edu-row:hover .edu-title {
+      color: var(--accent-color);
+    }
+
+    .edu-school {
+      color: rgba(245, 242, 238, 0.7);
+    }
+
+    .badge {
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .badge.completed {
+      border: 1px solid rgba(245, 242, 238, 0.3);
+      color: rgba(245, 242, 238, 0.7);
+    }
+
+    .badge.pursuing {
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    /* Skills Section */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: rgba(245, 242, 238, 0.1);
+      border: 1px solid rgba(245, 242, 238, 0.1);
+    }
+
+    .skill-cell {
+      background: var(--bg-color);
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      cursor: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      transition: color 0.3s;
+    }
+
+    .skill-cell::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--accent-color);
+      transform: translateY(100%);
+      transition: transform 0.4s ease-out;
+      z-index: 0;
+    }
+
+    .skill-cell:hover::before {
+      transform: translateY(0);
+    }
+
+    .skill-cell:hover {
+      color: var(--bg-color);
+    }
+
+    .skill-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Experience Section */
+    .exp-card {
+      border: 1px solid rgba(245, 242, 238, 0.2);
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .exp-card:hover {
+      border-color: var(--accent-color);
+    }
+
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .exp-tag {
+      color: var(--accent-color);
+      font-family: var(--font-mono);
+      border: 1px solid var(--accent-color);
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .exp-date {
+      font-family: var(--font-mono);
+      color: rgba(245, 242, 238, 0.5);
+    }
+
+    .exp-card h3 {
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .exp-org {
+      font-size: 1.2rem;
+      color: rgba(245, 242, 238, 0.8);
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .exp-desc {
+      line-height: 1.6;
+      color: rgba(245, 242, 238, 0.6);
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .exp-watermark {
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-heading);
+      font-size: 15rem;
+      color: rgba(245, 242, 238, 0.02);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Projects Section */
+    .project-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid rgba(245, 242, 238, 0.2);
+      cursor: none;
+    }
+
+    .proj-visual {
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+    }
+
+    .proj-visual h4 {
+      font-family: var(--font-heading);
+      font-size: 5rem;
+      color: rgba(245, 242, 238, 0.5);
+      transition: transform 0.5s ease;
+    }
+
+    .proj-accent-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--accent-color);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .project-card:hover .proj-visual h4 {
+      transform: scale(1.05);
+      color: var(--text-color);
+    }
+
+    .project-card:hover .proj-accent-line {
+      transform: scaleX(1);
+    }
+
+    .proj-info {
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .proj-num {
+      font-family: var(--font-mono);
+      color: var(--accent-color);
+      margin-bottom: 20px;
+    }
+
+    .proj-info h3 {
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .proj-desc {
+      color: rgba(245, 242, 238, 0.7);
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .proj-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .proj-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      background: rgba(245, 242, 238, 0.05);
+    }
+
+    .proj-link {
+      font-family: var(--font-mono);
+      text-decoration: none;
+      color: var(--text-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      align-self: flex-start;
+      cursor: none;
+    }
+
+    .proj-link::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--text-color);
+      transition: background 0.3s;
+    }
+
+    .proj-link:hover::after {
+      background: var(--accent-color);
+    }
+
+    /* Contact Section */
+    .contact {
+      text-align: center;
+      padding: 150px 5%;
+    }
+
+    .contact .section-label {
+      display: inline-block;
+    }
+
+    .contact-giant {
+      font-family: var(--font-heading);
+      font-size: clamp(4rem, 12vw, 11rem);
+      line-height: 1;
+      margin-bottom: 40px;
+    }
+
+    .contact-giant span {
+      color: var(--accent-color);
+    }
+
+    .contact-sub {
+      font-size: 1.2rem;
+      color: rgba(245, 242, 238, 0.7);
+      max-width: 500px;
+      margin: 0 auto 60px;
+    }
+
+    .contact-items {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .contact-item {
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .contact-item span:first-child {
+      color: rgba(245, 242, 238, 0.5);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .contact-item span:last-child {
+      font-size: 1.1rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 5%;
+      border-top: 1px solid rgba(245, 242, 238, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: rgba(245, 242, 238, 0.5);
+    }
+
+    footer span.accent {
+      color: var(--accent-color);
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .hero-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 40px;
+      }
+
+      .scroll-indicator {
+        align-self: flex-start;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .edu-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .edu-row .badge {
+        display: none;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .exp-card {
+        padding: 30px;
+      }
+
+      .exp-header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+
+      .proj-visual {
+        min-height: 250px;
+      }
+
+      .proj-info {
+        padding: 30px;
+      }
+
+      .contact-items {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="noise-overlay"></div>
+  <canvas id="dragon-canvas"></canvas>
+
+  <nav>
+    <a href="#" class="logo">AS</a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#education">Education</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#about" class="menu-link">About</a>
+    <a href="#education" class="menu-link">Education</a>
+    <a href="#experience" class="menu-link">Experience</a>
+    <a href="#projects" class="menu-link">Projects</a>
+    <a href="#contact" class="menu-link">Contact</a>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-ghost">ASWIN</div>
+      <div class="hero-tag">ARTIFICIAL INTELLIGENCE & MACHINE LEARNING STUDENT</div>
+      <h1 class="hero-name">ASWIN<span>.</span></h1>
+      <div class="hero-bottom">
+        <p class="hero-desc">I merge hardware engineering fundamentals with artificial intelligence to craft bold,
+          future-ready solutions.</p>
+        <div class="scroll-indicator">
+          Scroll
+          <div class="scroll-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <div class="about-grid">
+        <div class="about-text">
+          <span class="section-label">01 &mdash; About Me</span>
+          <h2 class="section-heading">BUILDING<br>THE FUTURE.</h2>Artificial Intelligence
+          <p>Currently pursuing a B.Tech in & Machine Learning at Rajagiri Institute of Science & Technology, I have a
+            foundational background rooted in Computer Hardware Engineering.</p>
+          <p>I thrive at the intersection of tangible hardware systems and intelligent software architectures,
+            continually exploring robotics, algorithms, and data-driven applications.</p>
+          <div class="location">
+            <div class="dot"></div>
+            Palakkad (PKD), Kerala, India
+          </div>
+        </div>
+        <div class="avatar-box">
+          <img src="aswin.png" alt="Aswin" class="avatar-img" />
+        </div>
+      </div>
+    </section>
+
+    <section id="education" class="reveal">
+      <span class="section-label">02 &mdash; Background</span>
+      <h2 class="section-heading">EDUCATION</h2>
+
+      <div class="edu-row">
+        <div class="edu-year">Present</div>
+        <div class="edu-title">B.Tech in Artificial Intelligence & Machine Learning</div>
+        <div class="edu-school">Rajadhani Institute of Science & Technology</div>
+        <div class="badge pursuing">Pursuing</div>
+      </div>
+
+      <div class="edu-row">
+        <div class="edu-year">Completed</div>
+        <div class="edu-title">Diploma in Computer Hardware Engineering</div>
+        <div class="edu-school">Government Polytechnic College, Palakkad</div>
+        <div class="badge completed">Completed</div>
+      </div>
+    </section>
+
+    <section id="skills" class="reveal">
+      <span class="section-label">03 &mdash; Capabilities</span>
+      <h2 class="section-heading">SKILLS</h2>
+
+      <div class="skills-grid">
+        <div class="skill-cell">
+          <span class="skill-content">Hardware Engineering 🔧</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">AI/ML 🤖</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">Python 🐍</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">Web Dev 🌐</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">SQL/Databases 🗄️</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">Robotics 🦾</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">Circuit Design ⚡</span>
+        </div>
+        <div class="skill-cell">
+          <span class="skill-content">Data Analysis 📊</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="reveal">
+      <span class="section-label">04 &mdash; Achievements</span>
+      <h2 class="section-heading">EXPERI-<br>ENCE</h2>
+
+      <div class="exp-card">
+        <div class="exp-watermark">IIT</div>
+        <div class="exp-header">
+          <div class="exp-tag">Workshop</div>
+          <div class="exp-date">2026</div>
+        </div>
+        <h3>Robotics Workshop</h3>
+        <div class="exp-org">IIT Palakkad</div>
+        <p class="exp-desc">Participated in a 1-Day intensive robotics workshop hosted at the Indian Institute of
+          Technology Palakkad, exploring mechanical dynamics, automated control systems, and innovative engineering
+          challenges.</p>
+      </div>
+    </section>
+
+    <section id="projects" class="reveal">
+      <span class="section-label">05 &mdash; Work</span>
+      <h2 class="section-heading">PROJ-<br>ECTS</h2>
+
+      <div class="project-card">
+        <div class="proj-visual">
+          <h4>₹ TRACK</h4>
+          <div class="proj-accent-line"></div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-num">01 / 01</div>
+          <h3>Personal Investment & Financial Tracker</h3>
+          <p class="proj-desc">A comprehensive full-stack application for managing finances, visualizing portfolio
+            growth, and tracking daily transactions. Includes real-time database syncing, interactive charts, and secure
+            user authentication.</p>
+          <div class="proj-tags">
+            <span class="proj-tag">React</span>
+            <span class="proj-tag">Node.js</span>
+            <span class="proj-tag">PostgreSQL</span>
+            <span class="proj-tag">Supabase</span>
+            <span class="proj-tag">Charts</span>
+          </div>
+          <a href="#" class="proj-link">View Project &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal contact">
+      <span class="section-label">06 &mdash; Get In Touch</span>
+      <h2 class="contact-giant">LET'S<br><span>TALK.</span></h2>
+      <p class="contact-sub">Interested in discussing AI projects, hardware innovations, or potential collaborations?
+        Let's connect.</p>
+      <div class="contact-items">
+        <div class="contact-item">
+          <span>Phone</span>
+          <span>xxxxxxxx</span>
+        </div>
+        <div class="contact-item">
+          <span>Location</span>
+          <span>Palakkad, Kerala</span>
+        </div>
+        <div class="contact-item">
+          <span>College</span>
+          <span>Rajadhani Institute / GPTC Palakkad</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-left">&copy; 2026 Aswin S &mdash; All Rights Reserved</div>
+    <div class="footer-right">Designed with <span class="accent">passion</span> in Palakkad</div>
+  </footer>
+
+  <script>
+    // --- Intersection Observer for Scroll Animations ---
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.15
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // --- Mobile Navigation ---
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuLinks = document.querySelectorAll('.menu-link');
+
+    hamburger.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+    });
+    menuLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // --- Skeleton Dragon Canvas ---
+    const canvas = document.getElementById('dragon-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let cw, ch;
+    function resize() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Detect touch device to hide dragon
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    if (isTouchDevice) {
+      canvas.style.display = 'none';
+    }
+
+    // Mouse positioning
+    const mouse = { x: cw / 2, y: ch / 2 };
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    // Dragon specs
+    const NUM_SEGMENTS = 28;
+    const SEG_LENGTH = 18;
+    let COLOR_ACCENT = '#ff3c00';
+    const COLOR_WHITE = '#f5f2ee';
+
+    // Segment state
+    const segments = [];
+    for (let i = 0; i < NUM_SEGMENTS; i++) {
+      segments.push({ x: mouse.x, y: mouse.y, angle: 0 });
+    }
+
+    // Physics variables
+    let time = 0;
+    const headPos = { x: cw / 2, y: ch / 2 };
+    const headVel = { x: 0, y: 0 };
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function updateDragon() {
+      time += 0.05;
+
+      // Head chases mouse with acceleration
+      const dx = mouse.x - headPos.x;
+      const dy = mouse.y - headPos.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      // Speed scales with distance
+      const accel = 0.1;
+      const maxForce = 5;
+      const targetVx = (dx / dist || 0) * Math.min(dist * 0.1, maxForce);
+      const targetVy = (dy / dist || 0) * Math.min(dist * 0.1, maxForce);
+
+      headVel.x = lerp(headVel.x, targetVx, accel);
+      headVel.y = lerp(headVel.y, targetVy, accel);
+
+      headPos.x += headVel.x;
+      headPos.y += headVel.y;
+
+      // First segment follows head
+      segments[0].x = headPos.x;
+      segments[0].y = headPos.y;
+
+      // Follow the leader kinematics
+      for (let i = 1; i < NUM_SEGMENTS; i++) {
+        const prev = segments[i - 1];
+        const curr = segments[i];
+
+        // Add sinusoidal wiggle increasing toward tail
+        const wiggle = Math.sin(time - i * 0.3) * (i * 0.5);
+
+        const sx = prev.x - curr.x;
+        const sy = prev.y - curr.y;
+        const angle = Math.atan2(sy, sx);
+
+        curr.angle = angle;
+
+        // Keep exact segment length
+        curr.x = prev.x - Math.cos(angle + wiggle * 0.02) * SEG_LENGTH;
+        curr.y = prev.y - Math.sin(angle + wiggle * 0.02) * SEG_LENGTH;
+      }
+    }
+
+    function drawDragon() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      const speed = Math.sqrt(headVel.x * headVel.x + headVel.y * headVel.y);
+      const moveFactor = Math.min(speed / 2.5, 1);
+      const r = Math.round(lerp(255, 0, moveFactor));
+      const g = Math.round(lerp(60, 240, moveFactor));
+      const b = Math.round(lerp(0, 255, moveFactor));
+      COLOR_ACCENT = `rgb(${r}, ${g}, ${b})`;
+
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      // Draw glowing dot at exact mouse
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = COLOR_ACCENT;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = COLOR_ACCENT;
+      ctx.fill();
+
+      // Draw spine line
+      ctx.beginPath();
+      ctx.moveTo(segments[0].x, segments[0].y);
+      for (let i = 1; i < NUM_SEGMENTS; i++) {
+        ctx.lineTo(segments[i].x, segments[i].y);
+      }
+      ctx.strokeStyle = COLOR_ACCENT;
+      ctx.lineWidth = 4;
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = COLOR_ACCENT;
+      ctx.stroke();
+
+      // Draw Vertebrae, Ribs, Dorsal Spines, and Wings
+      for (let i = 0; i < NUM_SEGMENTS - 1; i++) {
+        const s = segments[i];
+
+        // Wings (attached to segment 5)
+        if (i === 5) {
+          const flap = Math.sin(time * 3);
+          const angle = s.angle;
+          const pi2 = Math.PI / 2;
+          const armLen = 50;
+          const foreArmLen = 70;
+          const fingerLen = 80;
+
+          // Right wing
+          ctx.beginPath();
+          let rwBaseX = s.x;
+          let rwBaseY = s.y;
+
+          let rwJoint1X = rwBaseX + Math.cos(angle + pi2 + 0.3 + flap * 0.2) * armLen;
+          let rwJoint1Y = rwBaseY + Math.sin(angle + pi2 + 0.3 + flap * 0.2) * armLen;
+          ctx.moveTo(rwBaseX, rwBaseY);
+          ctx.lineTo(rwJoint1X, rwJoint1Y);
+
+          let rwJoint2X = rwJoint1X + Math.cos(angle + pi2 + 1.0 + flap * 0.5) * foreArmLen;
+          let rwJoint2Y = rwJoint1Y + Math.sin(angle + pi2 + 1.0 + flap * 0.5) * foreArmLen;
+          ctx.lineTo(rwJoint2X, rwJoint2Y);
+
+          let f1x = rwJoint2X + Math.cos(angle + pi2 + 1.2 + flap * 0.6) * fingerLen;
+          let f1y = rwJoint2Y + Math.sin(angle + pi2 + 1.2 + flap * 0.6) * fingerLen;
+          ctx.moveTo(rwJoint2X, rwJoint2Y);
+          ctx.lineTo(f1x, f1y);
+
+          let f2x = rwJoint2X + Math.cos(angle + pi2 + 1.6 + flap * 0.7) * fingerLen * 0.8;
+          let f2y = rwJoint2Y + Math.sin(angle + pi2 + 1.6 + flap * 0.7) * fingerLen * 0.8;
+          ctx.moveTo(rwJoint2X, rwJoint2Y);
+          ctx.lineTo(f2x, f2y);
+
+          let f3x = rwJoint2X + Math.cos(angle + pi2 + 2.0 + flap * 0.8) * fingerLen * 0.6;
+          let f3y = rwJoint2Y + Math.sin(angle + pi2 + 2.0 + flap * 0.8) * fingerLen * 0.6;
+          ctx.moveTo(rwJoint2X, rwJoint2Y);
+          ctx.lineTo(f3x, f3y);
+
+          // Left wing
+          let lwBaseX = s.x;
+          let lwBaseY = s.y;
+
+          let lwJoint1X = lwBaseX + Math.cos(angle - pi2 - 0.3 - flap * 0.2) * armLen;
+          let lwJoint1Y = lwBaseY + Math.sin(angle - pi2 - 0.3 - flap * 0.2) * armLen;
+          ctx.moveTo(lwBaseX, lwBaseY);
+          ctx.lineTo(lwJoint1X, lwJoint1Y);
+
+          let lwJoint2X = lwJoint1X + Math.cos(angle - pi2 - 1.0 - flap * 0.5) * foreArmLen;
+          let lwJoint2Y = lwJoint1Y + Math.sin(angle - pi2 - 1.0 - flap * 0.5) * foreArmLen;
+          ctx.lineTo(lwJoint2X, lwJoint2Y);
+
+          let lf1x = lwJoint2X + Math.cos(angle - pi2 - 1.2 - flap * 0.6) * fingerLen;
+          let lf1y = lwJoint2Y + Math.sin(angle - pi2 - 1.2 - flap * 0.6) * fingerLen;
+          ctx.moveTo(lwJoint2X, lwJoint2Y);
+          ctx.lineTo(lf1x, lf1y);
+
+          let lf2x = lwJoint2X + Math.cos(angle - pi2 - 1.6 - flap * 0.7) * fingerLen * 0.8;
+          let lf2y = lwJoint2Y + Math.sin(angle - pi2 - 1.6 - flap * 0.7) * fingerLen * 0.8;
+          ctx.moveTo(lwJoint2X, lwJoint2Y);
+          ctx.lineTo(lf2x, lf2y);
+
+          let lf3x = lwJoint2X + Math.cos(angle - pi2 - 2.0 - flap * 0.8) * fingerLen * 0.6;
+          let lf3y = lwJoint2Y + Math.sin(angle - pi2 - 2.0 - flap * 0.8) * fingerLen * 0.6;
+          ctx.moveTo(lwJoint2X, lwJoint2Y);
+          ctx.lineTo(lf3x, lf3y);
+
+          ctx.strokeStyle = COLOR_WHITE;
+          ctx.lineWidth = 3;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = COLOR_ACCENT;
+          ctx.stroke();
+
+          // Joints
+          ctx.beginPath();
+          ctx.arc(rwJoint1X, rwJoint1Y, 4, 0, Math.PI * 2);
+          ctx.arc(rwJoint2X, rwJoint2Y, 4, 0, Math.PI * 2);
+          ctx.arc(lwJoint1X, lwJoint1Y, 4, 0, Math.PI * 2);
+          ctx.arc(lwJoint2X, lwJoint2Y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = COLOR_ACCENT;
+          ctx.fill();
+        }
+
+        // Vertebra disc
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = COLOR_ACCENT;
+        ctx.shadowBlur = 5;
+        ctx.fill();
+
+        // Ribs (every 2nd segment, skipping initial neck)
+        if (i % 2 === 0 && i > 2 && i < NUM_SEGMENTS - 3) {
+          const ribLen = 15 + Math.sin(i * 0.5) * 5;
+          const angle = s.angle;
+          const pi2 = Math.PI / 2;
+
+          // Right rib
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          let rX1 = s.x + Math.cos(angle + pi2 - 0.5) * ribLen * 0.8;
+          let rY1 = s.y + Math.sin(angle + pi2 - 0.5) * ribLen * 0.8;
+          let rX2 = s.x + Math.cos(angle + pi2) * ribLen;
+          let rY2 = s.y + Math.sin(angle + pi2) * ribLen;
+          ctx.quadraticCurveTo(rX1, rY1, rX2, rY2);
+          ctx.strokeStyle = COLOR_WHITE;
+          ctx.lineWidth = 2;
+          ctx.shadowBlur = 5;
+          ctx.shadowColor = COLOR_ACCENT;
+          ctx.stroke();
+
+          // Right claw
+          ctx.beginPath();
+          ctx.moveTo(rX2, rY2);
+          ctx.lineTo(rX2 + Math.cos(angle + pi2 + 0.5) * 4, rY2 + Math.sin(angle + pi2 + 0.5) * 4);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Left rib
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          let lX1 = s.x + Math.cos(angle - pi2 + 0.5) * ribLen * 0.8;
+          let lY1 = s.y + Math.sin(angle - pi2 + 0.5) * ribLen * 0.8;
+          let lX2 = s.x + Math.cos(angle - pi2) * ribLen;
+          let lY2 = s.y + Math.sin(angle - pi2) * ribLen;
+          ctx.quadraticCurveTo(lX1, lY1, lX2, lY2);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Left claw
+          ctx.beginPath();
+          ctx.moveTo(lX2, lY2);
+          ctx.lineTo(lX2 + Math.cos(angle - pi2 - 0.5) * 4, lY2 + Math.sin(angle - pi2 - 0.5) * 4);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Dorsal spines (every 3rd segment)
+        if (i % 3 === 0 && i > 1 && i < NUM_SEGMENTS - 2) {
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x - Math.cos(s.angle) * 10, s.y - Math.sin(s.angle) * 10);
+          ctx.strokeStyle = COLOR_ACCENT;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      // Draw Tail (forked)
+      const tail = segments[NUM_SEGMENTS - 1];
+      const tailBase = segments[NUM_SEGMENTS - 2];
+      const tailAngle = tailBase.angle;
+      ctx.beginPath();
+      ctx.moveTo(tailBase.x, tailBase.y);
+      ctx.lineTo(tail.x + Math.cos(tailAngle + 0.5) * 12, tail.y + Math.sin(tailAngle + 0.5) * 12);
+      ctx.moveTo(tailBase.x, tailBase.y);
+      ctx.lineTo(tail.x + Math.cos(tailAngle - 0.5) * 12, tail.y + Math.sin(tailAngle - 0.5) * 12);
+      ctx.strokeStyle = COLOR_ACCENT;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Draw Skull Head
+      const h = segments[0];
+      const a = headVel.x !== 0 || headVel.y !== 0 ? Math.atan2(headVel.y, headVel.x) : h.angle;
+
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.rotate(a);
+
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = COLOR_ACCENT;
+
+      // Horns (White)
+      ctx.beginPath();
+      // Left Horn
+      ctx.moveTo(-5, -6);
+      ctx.quadraticCurveTo(-15, -15, -12, -25);
+      ctx.quadraticCurveTo(-10, -18, -2, -8);
+      // barb 1
+      ctx.moveTo(-10, -18);
+      ctx.lineTo(-15, -17);
+
+      // Right Horn
+      ctx.moveTo(-5, 6);
+      ctx.quadraticCurveTo(-15, 15, -12, 25);
+      ctx.quadraticCurveTo(-10, 18, -2, 8);
+      // barb 2
+      ctx.moveTo(-10, 18);
+      ctx.lineTo(-15, 17);
+
+      ctx.strokeStyle = COLOR_WHITE;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = COLOR_WHITE;
+      ctx.fill();
+
+      // Cranium base
+      ctx.beginPath();
+      ctx.moveTo(-5, -6);
+      ctx.quadraticCurveTo(12, -10, 10, 0);
+      ctx.quadraticCurveTo(12, 10, -5, 6);
+      ctx.lineTo(-10, 4);
+      ctx.lineTo(-10, -4);
+      ctx.fillStyle = COLOR_ACCENT;
+      ctx.fill();
+
+      // Snout & Jagged teeth
+      ctx.beginPath();
+      ctx.moveTo(10, -3);
+      ctx.lineTo(20, -3);
+      ctx.lineTo(18, -1); // tooth
+      ctx.lineTo(21, 0);
+      ctx.lineTo(18, 1); // tooth
+      ctx.lineTo(20, 3);
+      ctx.lineTo(9, 3);
+      ctx.strokeStyle = COLOR_WHITE;
+      ctx.lineWidth = 1.5;
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.4)`;
+      ctx.fill();
+      ctx.stroke();
+
+      // Lower jaw
+      ctx.beginPath();
+      ctx.moveTo(8, 4);
+      ctx.lineTo(20, 6);
+      ctx.lineTo(18, 5); // tooth 1
+      ctx.lineTo(17, 6);
+      ctx.lineTo(15, 5); // tooth 2
+      ctx.lineTo(14, 6);
+      ctx.lineTo(12, 5); // tooth 3
+      ctx.lineTo(11, 6);
+      ctx.lineTo(9, 5); // tooth 4
+      ctx.lineTo(8, 6);
+      ctx.strokeStyle = COLOR_WHITE;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Eye Sockets
+      ctx.beginPath();
+      ctx.arc(3, -4, 2, 0, Math.PI * 2);
+      ctx.arc(3, 4, 2, 0, Math.PI * 2);
+      ctx.fillStyle = COLOR_ACCENT;
+      ctx.fill();
+
+      // Pupils
+      ctx.beginPath();
+      ctx.arc(4, -4, 0.8, 0, Math.PI * 2);
+      ctx.arc(4, 4, 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = 'red';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function animate() {
+      if (!isTouchDevice) {
+        updateDragon();
+        drawDragon();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Start animation loop
+    animate();
+  </script>
+
+</body>
+
+</html>
